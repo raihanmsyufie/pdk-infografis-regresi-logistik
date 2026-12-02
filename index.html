@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notebook Project Infografis PDK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f4f1ec; --sf:#fffdf9; --sf2:#e5ddcf; --ink:#22261f; --mu:#585a51; --ac:#2e5b44; --hl:#f6e3a1; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Figtree", sans-serif; color: var(--ink); background: var(--sf); display: flex; overflow: hidden; }
+  aside { width: 230px; flex: 0 0 230px; background: var(--bg); border-right: 1px solid var(--sf2); height: 100%;
+          overflow-y: auto; padding: 18px 14px 24px; transition: margin-left .3s cubic-bezier(.16,1,.3,1); }
+  body.tutup aside { margin-left: -230px; }
+  aside h1 { font-size: 1rem; line-height: 1.3; margin: 0 0 4px; text-align: center; }
+  aside .sub { font-size: .85rem; color: var(--mu); text-align: center; margin: 0 0 16px; }
+  aside h2 { font-size: .85rem; text-transform: none; color: var(--mu); margin: 18px 0 6px; font-weight: 600; text-align: center; }
+  .grup { font-size: .85rem; font-weight: 600; margin: 10px 0 4px; }
+  button.nb { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: none; font: inherit;
+              font-size: .9rem; padding: 6px 8px; border-radius: 8px; cursor: pointer; color: var(--ink); }
+  button.nb:hover { background: var(--sf); border-color: var(--sf2); }
+  button.nb.aktif { background: var(--ac); color: #fff; }
+  #isi a { display: block; font-size: .85rem; color: var(--ink); text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+  #isi a:hover { background: var(--sf); }
+  #isi a.h2 { padding-left: 18px; color: var(--mu); }
+  #unduh a { display: block; font-size: .85rem; color: var(--ac); padding: 3px 8px; }
+  main { flex: 1; position: relative; height: 100%; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  #togel { position: absolute; top: 10px; right: 18px; z-index: 5; width: 34px; height: 34px; border-radius: 8px;
+           border: 1px solid var(--sf2); background: var(--sf); cursor: pointer; font-size: 1rem; color: var(--ink); }
+  @media (max-width: 760px) {
+    body { flex-direction: column; overflow: auto; }
+    aside { width: 100%; flex: none; height: auto; max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--sf2); }
+    body.tutup aside { margin-left: 0; display: none; }
+    main { height: 100vh; }
+  }
+</style>
+</head>
+<body class="">
+<aside>
+  <h1>Project Infografis PDK</h1>
+  <p class="sub">Regresi logistik biner, multinomial, dan ordinal</p>
+  <h2>Notebook</h2>
+  <div id="daftar"></div>
+  <h2>Isi</h2>
+  <div id="isi"></div>
+  <h2>Unduh</h2>
+  <div id="unduh"></div>
+</aside>
+<main>
+  <button id="togel" title="Sembunyikan atau tampilkan panel">☰</button>
+  <iframe id="bingkai" title="Notebook"></iframe>
+</main>
+<script>
+const NOTEBOOK = [
+  { grup: "Putus sekolah (biner)", nama: "Python", file: "notebook/01_biner_putus_sekolah.html", sumber: "notebook/01_biner_putus_sekolah.ipynb" },
+  { grup: "Putus sekolah (biner)", nama: "Output SPSS", file: "spss/01_biner_putus_sekolah.htm", sumber: "spss/01_biner_putus_sekolah.sps" },
+  { grup: "Jenis metode KB (multinomial)", nama: "Python", file: "notebook/02_multinomial_jenis_kb.html", sumber: "notebook/02_multinomial_jenis_kb.ipynb" },
+  { grup: "Jenis metode KB (multinomial)", nama: "Output SPSS", file: "spss/02_multinomial_jenis_kb.htm", sumber: "spss/02_multinomial_jenis_kb.sps" },
+  { grup: "Status merokok (ordinal)", nama: "Python", file: "notebook/03_ordinal_status_rokok.html", sumber: "notebook/03_ordinal_status_rokok.ipynb" },
+  { grup: "Status merokok (ordinal)", nama: "Output SPSS", file: "spss/03_ordinal_status_rokok.htm", sumber: "spss/03_ordinal_status_rokok.sps" },
+];
+const bingkai = document.getElementById("bingkai");
+const daftar = document.getElementById("daftar");
+let grupLama = "";
+NOTEBOOK.forEach((nb, i) => {
+  if (nb.grup !== grupLama) {
+    const g = document.createElement("div"); g.className = "grup"; g.textContent = nb.grup; daftar.appendChild(g); grupLama = nb.grup;
+  }
+  const b = document.createElement("button"); b.className = "nb"; b.textContent = nb.nama; b.dataset.i = i;
+  b.onclick = () => buka(i); daftar.appendChild(b);
+});
+function buka(i) {
+  const nb = NOTEBOOK[i];
+  bingkai.src = encodeURI(nb.file);
+  document.querySelectorAll("button.nb").forEach(b => b.classList.toggle("aktif", +b.dataset.i === i));
+  document.getElementById("unduh").innerHTML =
+    `<a href="${encodeURI(nb.sumber)}" download>${nb.sumber.split('/').pop()}</a><a href="${encodeURI(nb.file)}" target="_blank">Buka di tab baru</a><a href="https://github.com/raihanmsyufie/pdk-infografis-regresi-logistik" target="_blank">Repositori GitHub</a>`;
+  try { localStorage.setItem("pdk-notebook", i); } catch (e) {}
+}
+bingkai.addEventListener("load", () => {
+  const isi = document.getElementById("isi"); isi.innerHTML = "";
+  let doc; try { doc = bingkai.contentDocument; } catch (e) { return; }
+  if (!doc) return;
+  doc.querySelectorAll("h1, h2, .procedureTitle").forEach((h, k) => {
+    const salinan = h.cloneNode(true); salinan.querySelectorAll("style, script").forEach(x => x.remove());
+    const teks = salinan.textContent.replace("¶", "").replace(/p\{[^}]*\}/g, "").trim(); if (!teks) return;
+    const a = document.createElement("a"); a.href = "#"; a.textContent = teks;
+    if (h.tagName === "H2") a.className = "h2";
+    a.onclick = e => { e.preventDefault(); h.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    isi.appendChild(a);
+  });
+});
+document.getElementById("togel").onclick = () => document.body.classList.toggle("tutup");
+if (window.innerWidth < 760) document.body.classList.add("tutup");
+let awal = 0; try { awal = +(localStorage.getItem("pdk-notebook") || 0); } catch (e) {}
+buka(Math.min(awal, NOTEBOOK.length - 1));
+</script>
+</body>
+</html>
