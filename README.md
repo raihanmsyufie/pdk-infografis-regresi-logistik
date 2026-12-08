@@ -32,6 +32,17 @@ Tiap notebook memuat tahap analisis berikut:
 | `spss/*.htm` | Output SPSS yang diekspor ke HTML |
 | `siapkan_data_final.py` | Script penyusun tiga data analisis dari data mentah |
 
+## Beda angka Python dan SPSS
+
+Output SPSS terakhir dijalankan 8 Desember 2026 dan angka pada infografis mengikuti SPSS. Koefisien ketiga model sama di kedua software. Bedanya cuma pada angka berikut, dan keputusan ujinya tetap sama.
+
+| Angka | Python | SPSS | Penyebab |
+|---|---|---|---|
+| Hosmer-Lemeshow model biner | 27,067 | 26,914 | Cara membagi 10 kelompok peluang berbeda |
+| Chi-square skor kekayaan (kuintil), biner | 766,660 | 765,185 | Batas kuintil dihitung dengan cara berbeda |
+| Chi-square skor kekayaan (kuintil), multinomial | 443,435 | 442,818 | Batas kuintil dihitung dengan cara berbeda |
+| Wald model ordinal, misalnya X2 laki-laki | 1.597,456 | 1.595,606 | Galat baku PLUM dihitung dari matriks informasi yang berbeda |
+
 ## Data
 
 Mikrodata SDKI 2017 dan GATS 2021 tidak ikut diunggah karena ketentuan penggunaannya melarang penyebaran ulang.
