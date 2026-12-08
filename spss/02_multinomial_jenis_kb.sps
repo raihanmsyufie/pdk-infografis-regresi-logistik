@@ -31,9 +31,30 @@ FREQUENCIES VARIABLES=jenis_kb metode_rinci kota asuransi kunjungan_plkb
 DESCRIPTIVES VARIABLES=usia jumlah_anak lama_sekolah skor_kekayaan
   /STATISTICS=MEAN STDDEV MIN MAX.
 CROSSTABS
-  /TABLES=metode_rinci kota asuransi kunjungan_plkb BY jenis_kb
+  /TABLES=metode_rinci BY jenis_kb
   /FORMAT=AVALUE TABLES
   /CELLS=COUNT ROW
+  /COUNT ROUND CELL.
+
+* 1b. Pemeriksaan imbalanced data ada di tabel frekuensi jenis_kb di atas.
+
+* 1c. Uji independensi chi-square tiap prediktor terhadap Y.
+* Prediktor rasio dan interval dikelompokkan dulu, hanya untuk uji ini. Di model tetap satuan asli.
+RECODE usia (15 THRU 24=1) (25 THRU 34=2) (35 THRU 44=3) (45 THRU 49=4) INTO usia_kel.
+RECODE jumlah_anak (LOWEST THRU 1=1) (2=2) (3=3) (4=4) (5 THRU HIGHEST=5) INTO anak_kel.
+RECODE lama_sekolah (LOWEST THRU 5=1) (6 THRU 8=2) (9 THRU 11=3) (12=4) (13 THRU HIGHEST=5) INTO sekolah_kel.
+RANK VARIABLES=skor_kekayaan (A) /NTILES(5) INTO kekayaan_kuintil /PRINT=NO /TIES=MEAN.
+VARIABLE LABELS usia_kel 'X1 Usia (kelompok)' anak_kel 'X2 Jumlah anak (kelompok)'
+  sekolah_kel 'X3 Lama sekolah (jenjang)' kekayaan_kuintil 'X4 Skor kekayaan (kuintil)'.
+VALUE LABELS usia_kel 1 '15-24' 2 '25-34' 3 '35-44' 4 '45-49'
+  /anak_kel 1 '0-1' 2 '2' 3 '3' 4 '4' 5 '5+'
+  /sekolah_kel 1 'Tidak tamat SD' 2 'SD' 3 'SMP' 4 'SMA' 5 'Perguruan tinggi'.
+EXECUTE.
+CROSSTABS
+  /TABLES=usia_kel anak_kel sekolah_kel kekayaan_kuintil kota asuransi kunjungan_plkb BY jenis_kb
+  /FORMAT=AVALUE TABLES
+  /STATISTICS=CHISQ PHI
+  /CELLS=COUNT ROW EXPECTED
   /COUNT ROUND CELL.
 
 * 2. Pemeriksaan multikolinearitas ketujuh prediktor (kolom VIF di tabel Coefficients).
@@ -59,7 +80,10 @@ NOMREG jenis_kb (BASE=FIRST ORDER=ASCENDING)
     SINGULAR(0.00000001)
   /MODEL
   /INTERCEPT=INCLUDE
-  /PRINT=CLASSTABLE PARAMETER SUMMARY LRT CPS MFI.
+  /PRINT=CLASSTABLE FIT PARAMETER SUMMARY LRT CPS MFI.
+
+* Tabel Goodness-of-Fit (Pearson dan Deviance) dipakai untuk uji kesesuaian model.
+* Tabel Classification menjadi confusion matrix, metrik per kelas dihitung dari tabel itu.
 
 * 5. Ekspor output (folder Output SPSS harus sudah ada).
 OUTPUT EXPORT

@@ -1,21 +1,21 @@
 """Siapkan tiga data final project infografis PDK dari data mentah, sesuai variabel yang di-ACC dosen.
 
-Jalankan dari folder Project Infografis:  python siapkan_data_final.py
-Hasil: Script/biner_putus_sekolah.sav, Script/multinomial_jenis_kb.sav, Script/ordinal_status_rokok.sav
-Butuh: pandas, numpy, pyreadstat. Data mentah tetap di folder Data Mentah (tidak disebarkan).
+Jalankan dari mana saja:  python siapkan_data_final.py
+Hasil: biner_putus_sekolah.sav, multinomial_jenis_kb.sav, ordinal_status_rokok.sav di folder 02 Analisis
+Butuh: pandas, numpy, pyreadstat. Data mentah tetap di folder 03 Data Mentah (tidak disebarkan).
 """
 import sys, zipfile, tempfile
 from pathlib import Path
 import numpy as np, pandas as pd, pyreadstat
 
-ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
-OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / 'Script'
+ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / '03 Data Mentah'
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parent
 OUT.mkdir(exist_ok=True)
 tmp = Path(tempfile.mkdtemp())
 
 
 def baca_dhs(zipname, savname, cols):
-    with zipfile.ZipFile(ROOT / 'Data Mentah SDKI 2017' / zipname) as z:
+    with zipfile.ZipFile(ROOT / 'SDKI 2017' / zipname) as z:
         z.extract(savname, tmp)
     df, _ = pyreadstat.read_sav(str(tmp / savname), usecols=cols)
     return df
@@ -93,7 +93,7 @@ simpan(m, 'multinomial_jenis_kb.sav',
         'skor_kekayaan': 'scale', 'kota': 'nominal', 'asuransi': 'nominal', 'kunjungan_plkb': 'nominal', 'bobot': 'scale'})
 
 # ---------------- 3. Ordinal: status merokok penduduk 15+ (GATS Indonesia 2021) ----------------
-g = pd.io.stata.StataReader(str(ROOT / 'Data Mentah GATS 2021' / 'ID_2021_GATS_Public_Use.dta')).read(convert_categoricals=False)
+g = pd.io.stata.StataReader(str(ROOT / 'GATS 2021' / 'ID_2021_GATS_Public_Use.dta')).read(convert_categoricals=False)
 aset = [f'A06{c}' for c in 'ABCDEFGHIJKLMN']
 hh = [f'HH4E{i:02d}' for i in range(1, 21)]
 diri = g.apply(lambda r: r[f'HH4E{int(r.Selectee):02d}'] == 1, axis=1).astype(int)

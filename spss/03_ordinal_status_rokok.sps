@@ -36,10 +36,23 @@ FREQUENCIES VARIABLES=status_rokok jk pendidikan bekerja kota
   /ORDER=ANALYSIS.
 DESCRIPTIVES VARIABLES=usia aset perokok_lain
   /STATISTICS=MEAN STDDEV MIN MAX.
+* 1b. Pemeriksaan imbalanced data ada di tabel frekuensi status_rokok di atas.
+
+* 1c. Uji independensi chi-square tiap prediktor terhadap Y.
+* Prediktor rasio dikelompokkan dulu, hanya untuk uji ini. Di model tetap satuan asli.
+RECODE usia (15 THRU 24=1) (25 THRU 44=2) (45 THRU 64=3) (65 THRU HIGHEST=4) INTO usia_kel.
+RECODE aset (0 THRU 3=1) (4 THRU 6=2) (7 THRU 9=3) (10 THRU 14=4) INTO aset_kel.
+RECODE perokok_lain (0=0) (1=1) (2=2) (3 THRU HIGHEST=3) INTO perokok_kel.
+VARIABLE LABELS usia_kel 'X1 Usia (kelompok)' aset_kel 'X6 Aset (kelompok)' perokok_kel 'X7 Perokok lain (kelompok)'.
+VALUE LABELS usia_kel 1 '15-24' 2 '25-44' 3 '45-64' 4 '65+'
+  /aset_kel 1 '0-3' 2 '4-6' 3 '7-9' 4 '10-14'
+  /perokok_kel 0 '0' 1 '1' 2 '2' 3 '3+'.
+EXECUTE.
 CROSSTABS
-  /TABLES=jk pendidikan bekerja kota BY status_rokok
+  /TABLES=usia_kel jk pendidikan bekerja kota aset_kel perokok_kel BY status_rokok
   /FORMAT=AVALUE TABLES
-  /CELLS=COUNT ROW
+  /STATISTICS=CHISQ PHI
+  /CELLS=COUNT ROW EXPECTED
   /COUNT ROUND CELL.
 
 * 2. Pemeriksaan multikolinearitas. Pendidikan dibuat empat dummy dulu, referensi tidak tamat SD.
@@ -66,14 +79,15 @@ PLUM status_rokok BY X3_pendidikan WITH X1_usia X2_jk X4_bekerja X5_kota X6_aset
 
 * 4. Model akhir. X5 daerah tempat tinggal dikeluarkan karena tidak signifikan (p-value 0,647).
 * Exp(B) tidak dicetak PLUM, hitung manual e^B (ada di notebook Python).
-* Goodness-of-fit Pearson dan Deviance kurang bisa dipakai karena ada kovariat kontinu, cukup dicatat.
+* Tabel Goodness-of-Fit (Pearson dan Deviance) dipakai untuk uji kesesuaian model.
+* Karena ada kovariat kontinu, banyak pola kovariat berisi satu responden, jadi dibaca hati-hati.
 PLUM status_rokok BY X3_pendidikan WITH X1_usia X2_jk X4_bekerja X6_aset X7_perokok_lain
   /CRITERIA=CIN(95) DELTA(0) LCONVERGE(0) MXITER(100) MXSTEP(5) PCONVERGE(1.0E-6) SINGULAR(1.0E-8)
   /LINK=LOGIT
   /PRINT=FIT PARAMETER SUMMARY TPARALLEL
   /SAVE=PREDCAT.
 
-* 5. Tabel klasifikasi dari kategori prediksi (PRE_1).
+* 5. Tabel klasifikasi dari kategori prediksi (PRE_1), menjadi confusion matrix untuk metrik per kelas.
 RENAME VARIABLES (PRE_1 = prediksi_status).
 VARIABLE LABELS prediksi_status 'Status merokok prediksi'.
 VALUE LABELS prediksi_status 0 'Tidak merokok' 1 'Merokok tidak setiap hari' 2 'Merokok setiap hari'.
